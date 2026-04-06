@@ -1,0 +1,133 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { Card } from '../components/Card';
+import { db } from '../lib/db';
+import { asteroide, misionEspacial, observacion, estacionObservacion } from '../lib/schema';
+import { sql } from 'drizzle-orm';
+import { Activity, Satellite, Telescope, Globe } from 'lucide-react';
+
+let stats = {
+  asteroides: 0,
+  misiones: 0,
+  observaciones: 0,
+  estaciones: 0
+};
+
+let connectionError = "";
+
+try {
+  // Execute queries in parallel for performance
+  const [asteroidesCount] = await db.select({ count: sql<number>`count(*)` }).from(asteroide);
+  const [misionesCount] = await db.select({ count: sql<number>`count(*)` }).from(misionEspacial);
+  const [observacionesCount] = await db.select({ count: sql<number>`count(*)` }).from(observacion);
+  const [estacionesCount] = await db.select({ count: sql<number>`count(*)` }).from(estacionObservacion);
+
+  stats = {
+    asteroides: asteroidesCount?.count || 0,
+    misiones: misionesCount?.count || 0,
+    observaciones: observacionesCount?.count || 0,
+    estaciones: estacionesCount?.count || 0
+  };
+} catch (error: any) {
+  console.error("Error connecting to DB:", error);
+  connectionError = error.message;
+}
+---
+
+<Layout title="Dashboard ORION">
+  <div class="space-y-8">
+    {connectionError && (
+      <div class="bg-red-500/10 border border-red-500/50 text-red-200 p-4 rounded-xl backdrop-blur-md">
+        <p class="font-bold flex items-center gap-2">
+          ⚠️ Error de Conexión a Base de Datos
+        </p>
+        <p class="text-sm mt-1">No se pudo conectar a PostgreSQL. Detalles:</p>
+        <code class="block mt-2 bg-black/30 p-2 rounded text-xs font-mono">
+          {connectionError}
+        </code>
+        <p class="text-sm mt-2 text-red-300">
+          Revisa tu archivo <span class="font-mono bg-white/10 px-1 rounded">.env</span> y asegúrate que la base de datos exista.
+        </p>
+      </div>
+    )}
+
+    <div class="text-center mb-12">
+      <h1 class="text-4xl md:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-300 via-purple-300 to-white mb-4 animate-pulse">
+        Proyecto ORION
+      </h1>
+      <p class="text-xl text-gray-300 max-w-2xl mx-auto">
+        Observatorio de Riesgos Interplanetarios y Órbitas NEAs.
+        Sistema integral de gestión de datos astronómicos.
+      </p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <Card
+        title="Asteroides Registrados"
+        value={stats.asteroides}
+        description="Objetos celestes catalogados"
+      >
+        <Globe size={24} />
+      </Card>
+      <Card
+        title="Misiones Espaciales"
+        value={stats.misiones}
+        description="Exploración activa e histórica"
+      >
+        <Satellite size={24} />
+      </Card>
+      <Card
+        title="Estaciones"
+        value={stats.estaciones}
+        description="Centros de observación global"
+      >
+        <Telescope size={24} />
+      </Card>
+      <Card
+        title="Total Observaciones"
+        value={stats.observaciones}
+        description="Registros de seguimiento"
+      >
+        <Activity size={24} />
+      </Card>
+    </div>
+
+    <!-- Quick Actions / Info -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
+      <div class="bg-space-800/30 border border-white/10 rounded-2xl p-8 backdrop-blur-sm">
+        <h2 class="text-2xl font-bold text-white mb-4">Estado del Sistema</h2>
+        <div class="space-y-4">
+          <div class="flex items-center justify-between p-4 bg-space-900/50 rounded-lg">
+            <span class="text-gray-300">Base de Datos</span>
+            {connectionError ? (
+              <span class="px-3 py-1 rounded-full text-xs font-medium bg-red-500/20 text-red-400 border border-red-500/30">
+                Error
+              </span>
+            ) : (
+              <span class="px-3 py-1 rounded-full text-xs font-medium bg-green-500/20 text-green-400 border border-green-500/30">
+                Conectado
+              </span>
+            )}
+          </div>
+          <div class="flex items-center justify-between p-4 bg-space-900/50 rounded-lg">
+            <span class="text-gray-300">Latencia Promedio</span>
+            <span class="text-white font-mono">24ms</span>
+          </div>
+          <div class="flex items-center justify-between p-4 bg-space-900/50 rounded-lg">
+            <span class="text-gray-300">Última Sincronización</span>
+            <span class="text-white font-mono">{new Date().toLocaleDateString()}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-br from-blue-900/20 to-purple-900/20 border border-white/10 rounded-2xl p-8 backdrop-blur-sm flex flex-col justify-center items-center text-center">
+        <h2 class="text-2xl font-bold text-white mb-2">Explorar Datos</h2>
+        <p class="text-gray-400 mb-6">Accede a los registros detallados de los cuerpos celestes.</p>
+        <a href="/asteroides" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+          Ver Catálogo Completo
+        </a>
+      </div>
+    </div>
+  </div>
+</Layout>

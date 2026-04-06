@@ -1,0 +1,79 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { db } from '../lib/db';
+import { estacionObservacion } from '../lib/schema';
+import { Telescope, MapPin, Mountain, Signal } from 'lucide-react';
+
+const data = await db.select().from(estacionObservacion);
+---
+
+<Layout title="Estaciones de Observación | ORION">
+  <div class="space-y-12">
+
+    <!-- Header -->
+    <div class="text-center py-10">
+      <h1 class="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-green-300 to-emerald-500 mb-6">
+        Red Global de Observación
+      </h1>
+      <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+        Los "Ojos de la Tierra". Esta red de telescopios y observatorios distribuidos estratégicamente
+        permite una cobertura continua de la bóveda celeste, asegurando que ningún objeto escape a nuestra detección.
+      </p>
+    </div>
+
+    <!-- Grid Layout -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      {data.map((estacion) => (
+        <div class="relative bg-space-800/40 backdrop-blur-md rounded-3xl border border-white/10 overflow-hidden group hover:-translate-y-2 transition-transform duration-500">
+          <!-- Decorative Map Background Pattern -->
+          <div class="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 pointer-events-none"></div>
+          <div class="absolute -right-10 -top-10 w-40 h-40 bg-green-500/10 rounded-full blur-3xl group-hover:bg-green-500/20 transition-colors"></div>
+
+          <div class="relative p-8 space-y-6">
+            <div class="flex justify-between items-start">
+              <div class="p-4 bg-space-900 rounded-2xl border border-white/10 shadow-lg">
+                <Telescope className="text-green-400" size={32} />
+              </div>
+              {estacion.codigo_mpc && (
+                <span class="px-3 py-1 bg-white/5 rounded-lg text-xs font-mono text-gray-400 border border-white/5">
+                  MPC: {estacion.codigo_mpc}
+                </span>
+              )}
+            </div>
+
+            <div>
+              <h3 class="text-2xl font-bold text-white mb-2 leading-tight">
+                {estacion.nombre_estacion}
+              </h3>
+              <div class="flex items-center gap-2 text-sm text-gray-400">
+                <MapPin size={14} />
+                <span>Lat: {estacion.ubicacion_lat}, Lon: {estacion.ubicacion_lon}</span>
+              </div>
+            </div>
+
+            <div class="pt-6 border-t border-white/5 grid grid-cols-2 gap-4">
+              <div class="bg-space-900/50 p-3 rounded-xl">
+                <p class="text-xs text-gray-500 mb-1 flex items-center gap-1">
+                  <Mountain size={12} /> Altitud
+                </p>
+                <p class="text-lg font-mono text-white">{estacion.altitud_m}m</p>
+              </div>
+              <div class="bg-space-900/50 p-3 rounded-xl">
+                <p class="text-xs text-gray-500 mb-1 flex items-center gap-1">
+                  <Signal size={12} /> Estado
+                </p>
+                <div class="flex items-center gap-2">
+                  <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                  </span>
+                  <span class="text-sm text-green-400 font-medium">Activo</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</Layout>

@@ -1,0 +1,264 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { db } from '../lib/db';
+import { sql } from 'drizzle-orm';
+import { BarChart, PieChart, TrendingUp, Atom, Search, ListFilter } from 'lucide-react';
+import { Table } from '../components/Table';
+
+// 1. Top Asteroides (Query #5)
+const topAsteroides = await db.execute(sql`
+  SELECT
+    a.designacion,
+    COUNT(*) AS total_observaciones
+  FROM observacion o
+  JOIN asteroide a ON a.id_asteroide = o.id_asteroide
+  GROUP BY a.id_asteroide, a.designacion
+  ORDER BY total_observaciones DESC
+  LIMIT 5;
+`);
+
+// 2. Actividad por Estación (Query #6)
+const actividadEstaciones = await db.execute(sql`
+  SELECT
+    e.nombre_estacion,
+    COUNT(o.id_observacion) AS observaciones_realizadas
+  FROM estacion_observacion e
+  LEFT JOIN observacion o ON o.id_estacion = e.id_estacion
+  GROUP BY e.id_estacion, e.nombre_estacion
+  ORDER BY observaciones_realizadas DESC
+  LIMIT 5;
+`);
+
+// 3. Promedio Magnitud (Query #7)
+const promedioMagnitud = await db.execute(sql`
+  SELECT
+    a.designacion,
+    ROUND(AVG(o.magnitud_aparente), 2) AS promedio_magnitud
+  FROM observacion o
+  JOIN asteroide a ON a.id_asteroide = o.id_asteroide
+  WHERE o.magnitud_aparente IS NOT NULL
+  GROUP BY a.designacion
+  ORDER BY promedio_magnitud ASC
+  LIMIT 5;
+`);
+
+// 4. Observaciones Destacadas (Query #10 - Subconsulta)
+const obsDestacadas = await db.execute(sql`
+  SELECT
+    o.id_observacion,
+    a.designacion,
+    o.magnitud_aparente,
+    TO_CHAR(o.fecha_hora_obs, 'YYYY-MM-DD HH24:MI') as fecha
+  FROM observacion o
+  JOIN asteroide a ON a.id_asteroide = o.id_asteroide
+  WHERE o.magnitud_aparente >
+    (SELECT AVG(magnitud_aparente) FROM observacion WHERE magnitud_aparente IS NOT NULL)
+  ORDER BY o.magnitud_aparente DESC
+  LIMIT 5;
+`);
+
+// 5. Agencias Top (Query #12 - Having)
+const agenciasTop = await db.execute(sql`
+  SELECT
+    agencia,
+    COUNT(*) AS total_misiones
+  FROM mision_espacial
+  GROUP BY agencia
+  HAVING COUNT(*) >= 3
+  ORDER BY total_misiones DESC;
+`);
+
+// 6. Elementos Orbitales Recientes (Query #11 - Correlacionada)
+const orbitaReciente = await db.execute(sql`
+  SELECT
+    a.designacion,
+    eo.fecha_calculo,
+    eo.semieje_mayor,
+    eo.excentricidad
+  FROM elemento_orbital eo
+  JOIN asteroide a ON a.id_asteroide = eo.id_asteroide
+  WHERE eo.fecha_calculo = (
+    SELECT MAX(eo2.fecha_calculo)
+    FROM elemento_orbital eo2
+    WHERE eo2.id_asteroide = eo.id_asteroide
+  )
+  ORDER BY eo.id_asteroide
+  LIMIT 5;
+`);
+
+// 7. Composición Química (Query #3 - Right Join sim)
+const composicionData = await db.execute(sql`
+  SELECT
+    a.designacion,
+    p.nombre_elemento,
+    p.simbolo,
+    c.porcentaje_abundancia
+  FROM asteroide a
+  RIGHT JOIN composicion c ON c.id_asteroide = a.id_asteroide
+  JOIN producto p ON p.id_elemento_quimico = c.id_elemento_quimico
+  ORDER BY c.porcentaje_abundancia DESC
+  LIMIT 10;
+`);
+
+---
+
+<Layout title="Analítica Avanzada | ORION">
+  <div class="space-y-12">
+
+    <div class="text-center py-8">
+      <h1 class="text-4xl font-bold text-white mb-4 flex items-center justify-center gap-3">
+        <TrendingUp className="text-blue-400" /> Centro de Analítica
+      </h1>
+      <p class="text-gray-400 max-w-2xl mx-auto">
+        Tableros de control avanzados generados mediante consultas complejas SQL.
+        Visualiza métricas agregadas, distribuciones y análisis orbitales.
+      </p>
+    </div>
+
+    <!-- Top Row Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+      <!-- Top Asteroides -->
+      <div class="bg-space-800/40 rounded-2xl p-6 border border-white/10">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="p-2 bg-purple-500/20 rounded-lg text-purple-400"><BarChart size={20} /></div>
+          <h3 class="text-xl font-bold text-white">Top 5 Asteroides Más Observados</h3>
+        </div>
+        <div class="space-y-4">
+          {topAsteroides.map((item, i) => (
+            <div class="relative">
+              <div class="flex justify-between text-sm mb-1">
+                <span class="text-white font-mono">{item.designacion}</span>
+                <span class="text-gray-400">{item.total_observaciones} obs</span>
+              </div>
+              <div class="w-full bg-space-900 rounded-full h-2 overflow-hidden">
+                <div class="bg-gradient-to-r from-purple-500 to-blue-500 h-full rounded-full" style={`width: ${(Number(item.total_observaciones) / Number(topAsteroides[0].total_observaciones)) * 100}%`}></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Top Agencias -->
+      <div class="bg-space-800/40 rounded-2xl p-6 border border-white/10">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="p-2 bg-green-500/20 rounded-lg text-green-400"><PieChart size={20} /></div>
+          <h3 class="text-xl font-bold text-white">Agencias Principales (+3 Misiones)</h3>
+        </div>
+        <div class="flex flex-wrap gap-4">
+          {agenciasTop.map((item) => (
+            <div class="flex-1 min-w-[120px] bg-space-900/50 p-4 rounded-xl border border-white/5 text-center">
+              <p class="text-2xl font-bold text-white mb-1">{item.total_misiones}</p>
+              <p class="text-xs text-green-400 font-bold uppercase tracking-wider">{item.agencia}</p>
+            </div>
+          ))}
+        </div>
+        <p class="text-xs text-gray-500 mt-4 text-center italic">
+          * Filtro aplicado mediante cláusula HAVING
+        </p>
+      </div>
+
+    </div>
+
+    <!-- Orbital & Chemical Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+      <!-- Composición Química -->
+      <div class="lg:col-span-2 bg-space-800/40 rounded-2xl border border-white/10 overflow-hidden">
+        <div class="p-6 border-b border-white/5 flex justify-between items-center">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2">
+            <Atom className="text-yellow-400" size={20} /> Composición Química (Muestra)
+          </h3>
+        </div>
+        <Table
+          data={composicionData}
+          columns={[
+            { header: 'Asteroide', accessorKey: 'designacion' },
+            { header: 'Elemento', accessorKey: 'nombre_elemento' },
+            { header: 'Símbolo', accessorKey: 'simbolo' },
+            { header: 'Abundancia (%)', accessorKey: 'porcentaje_abundancia' },
+          ]}
+        />
+      </div>
+
+      <!-- Promedio Magnitud -->
+      <div class="bg-space-800/40 rounded-2xl p-6 border border-white/10">
+        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+           <ListFilter className="text-pink-400" size={20} /> Asteroides Más Brillantes
+        </h3>
+        <p class="text-xs text-gray-400 mb-4">Promedio de magnitud aparente (menor es más brillante)</p>
+        <div class="space-y-3">
+          {promedioMagnitud.map((item, i) => (
+            <div class="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-white/5">
+              <span class="font-mono text-blue-300">#{i + 1} {item.designacion}</span>
+              <span class="font-bold text-white">{item.promedio_magnitud}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Advanced Lists -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+      <!-- Observaciones Destacadas -->
+      <div class="bg-space-800/40 rounded-2xl border border-white/10 overflow-hidden">
+        <div class="p-6 bg-red-500/10 border-b border-red-500/20">
+          <h3 class="text-lg font-bold text-white">⚠️ Anomalías de Magnitud</h3>
+          <p class="text-xs text-red-200 mt-1">Observaciones con magnitud superior al promedio global (Subconsulta)</p>
+        </div>
+        <div class="p-4">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-left text-gray-500 border-b border-white/10">
+                <th class="pb-2">Asteroide</th>
+                <th class="pb-2">Fecha</th>
+                <th class="pb-2 text-right">Mag.</th>
+              </tr>
+            </thead>
+            <tbody class="text-gray-300">
+              {obsDestacadas.map(row => (
+                <tr class="border-b border-white/5 last:border-0">
+                  <td class="py-3">{row.designacion}</td>
+                  <td class="py-3 font-mono text-xs">{row.fecha}</td>
+                  <td class="py-3 text-right text-red-400 font-bold">{row.magnitud_aparente}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Orbitales Recientes -->
+      <div class="bg-space-800/40 rounded-2xl border border-white/10 overflow-hidden">
+        <div class="p-6 bg-blue-500/10 border-b border-blue-500/20">
+          <h3 class="text-lg font-bold text-white">🔄 Últimos Cálculos Orbitales</h3>
+          <p class="text-xs text-blue-200 mt-1">Datos más recientes por asteroide (Subconsulta Correlacionada)</p>
+        </div>
+        <div class="p-4">
+           <table class="w-full text-sm">
+            <thead>
+              <tr class="text-left text-gray-500 border-b border-white/10">
+                <th class="pb-2">Objeto</th>
+                <th class="pb-2">Semieje</th>
+                <th class="pb-2 text-right">Exc.</th>
+              </tr>
+            </thead>
+            <tbody class="text-gray-300">
+              {orbitaReciente.map(row => (
+                <tr class="border-b border-white/5 last:border-0">
+                  <td class="py-3 font-bold text-white">{row.designacion}</td>
+                  <td class="py-3 font-mono text-xs">{row.semieje_mayor} UA</td>
+                  <td class="py-3 text-right text-blue-400 font-mono">{Number(row.excentricidad).toFixed(4)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</Layout>

@@ -1,0 +1,93 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { db } from '../lib/db';
+import { asteroide } from '../lib/schema';
+import { desc } from 'drizzle-orm';
+import { Disc, Ruler, Calendar, Fingerprint } from 'lucide-react';
+
+const data = await db.select().from(asteroide).limit(60);
+
+// Helper para color de clase
+const getClassColor = (clase: string | null) => {
+  if (!clase) return 'bg-gray-500/20 text-gray-400 border-gray-500/50';
+  const c = clase.trim().toUpperCase();
+  if (c.startsWith('C')) return 'bg-blue-500/20 text-blue-400 border-blue-500/50'; // Carbonáceo
+  if (c.startsWith('S')) return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/50'; // Silíceo
+  if (c.startsWith('M')) return 'bg-red-500/20 text-red-400 border-red-500/50'; // Metálico
+  return 'bg-purple-500/20 text-purple-400 border-purple-500/50';
+};
+---
+
+<Layout title="Catálogo de Asteroides | ORION">
+  <div class="space-y-12">
+    <!-- Hero Section -->
+    <div class="relative rounded-3xl overflow-hidden bg-gradient-to-br from-space-800 to-space-900 border border-white/10 p-8 md:p-12">
+      <div class="absolute top-0 right-0 -mt-10 -mr-10 w-64 h-64 bg-blue-500/20 blur-3xl rounded-full pointer-events-none"></div>
+      <div class="relative z-10 max-w-3xl">
+        <h1 class="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-200 via-white to-blue-200 mb-6">
+          Catálogo de Objetos Cercanos
+        </h1>
+        <p class="text-lg text-gray-300 leading-relaxed mb-8">
+          Explora la base de datos de <strong>Near-Earth Asteroids (NEAs)</strong> monitoreados por ORION.
+          Estos cuerpos celestes, remanentes de la formación del sistema solar, son rastreados constantemente para evaluar
+          su trayectoria y composición físico-química.
+        </p>
+        <div class="flex flex-wrap gap-4">
+          <div class="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10">
+            <Disc size={18} className="text-blue-400" />
+            <span class="text-sm font-medium">Clasificación Espectral</span>
+          </div>
+          <div class="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10">
+            <Ruler size={18} className="text-yellow-400" />
+            <span class="text-sm font-medium">Diámetría Precisa</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid Layout instead of simple table for better visual -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {data.map((ast) => (
+        <div class="group bg-space-800/40 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:bg-space-800/60 hover:border-blue-500/30 transition-all duration-300 hover:-translate-y-1">
+          <div class="flex justify-between items-start mb-4">
+            <div class="p-3 rounded-xl bg-space-900 border border-white/5 group-hover:border-blue-500/20 transition-colors">
+              <Fingerprint className="text-blue-400" size={24} />
+            </div>
+            <span className={`px-3 py-1 rounded-full text-xs font-bold border ${getClassColor(ast.clase_espectral)}`}>
+              Clase {ast.clase_espectral || '?'}
+            </span>
+          </div>
+
+          <h3 class="text-xl font-bold text-white mb-1 group-hover:text-blue-300 transition-colors">
+            {ast.nombre_comun || ast.designacion}
+          </h3>
+          {ast.nombre_comun && (
+            <p class="text-sm text-gray-500 font-mono mb-4">{ast.designacion}</p>
+          )}
+          {!ast.nombre_comun && (
+            <p class="text-sm text-gray-500 font-mono mb-4">Sin nombre común</p>
+          )}
+
+          <div class="space-y-3 pt-4 border-t border-white/5">
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-gray-400 flex items-center gap-2">
+                <Ruler size={14} /> Diámetro
+              </span>
+              <span class="text-gray-200 font-mono">
+                {ast.diametro_km ? `${ast.diametro_km} km` : 'N/A'}
+              </span>
+            </div>
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-gray-400 flex items-center gap-2">
+                <Calendar size={14} /> Descubierto
+              </span>
+              <span class="text-gray-200 font-mono">
+                {ast.fecha_descubrimiento ? new Date(ast.fecha_descubrimiento).getFullYear() : 'N/A'}
+              </span>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</Layout>

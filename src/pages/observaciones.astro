@@ -1,0 +1,93 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { db } from '../lib/db';
+import { observacion, asteroide, estacionObservacion } from '../lib/schema';
+import { desc, eq } from 'drizzle-orm';
+import { Table } from '../components/Table';
+import { Eye, Radio } from 'lucide-react';
+
+// Join query using Drizzle
+const data = await db.select({
+  id: observacion.id_observacion,
+  fecha: observacion.fecha_hora_obs,
+  asteroide: asteroide.designacion,
+  nombre_comun: asteroide.nombre_comun,
+  estacion: estacionObservacion.nombre_estacion,
+  magnitud: observacion.magnitud_aparente,
+  ascension: observacion.ascension_recta,
+  declinacion: observacion.declinacion
+})
+.from(observacion)
+.leftJoin(asteroide, eq(observacion.id_asteroide, asteroide.id_asteroide))
+.leftJoin(estacionObservacion, eq(observacion.id_estacion, estacionObservacion.id_estacion))
+.orderBy(desc(observacion.fecha_hora_obs))
+.limit(100);
+
+const formattedData = data.map(d => ({
+  ...d,
+  objeto: d.nombre_comun ? `${d.asteroide} (${d.nombre_comun})` : d.asteroide,
+  fecha_fmt: d.fecha ? new Date(d.fecha).toLocaleString() : '-',
+  coords: `RA: ${d.ascension} / DEC: ${d.declinacion}`
+}));
+---
+
+<Layout title="Bitácora de Observaciones | ORION">
+  <div class="space-y-8">
+
+    <div class="flex flex-col md:flex-row justify-between items-end gap-6 bg-space-800/30 p-8 rounded-2xl border border-white/10">
+      <div class="max-w-2xl">
+        <h1 class="text-3xl font-bold text-white mb-4 flex items-center gap-3">
+          <Eye className="text-blue-400" /> Bitácora de Observaciones
+        </h1>
+        <p class="text-gray-400">
+          Registro científico de avistamientos y mediciones telemétricas.
+          Cada entrada representa una validación física de la posición orbital de un NEA,
+          fundamental para recalcular probabilidades de impacto y efemérides.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 text-green-400 bg-green-500/10 px-4 py-2 rounded-full border border-green-500/20 animate-pulse">
+        <Radio size={18} />
+        <span class="text-sm font-bold uppercase tracking-wider">Señal en vivo</span>
+      </div>
+    </div>
+
+    <!-- Data Table Container -->
+    <div class="bg-space-900/50 rounded-xl border border-white/10 overflow-hidden shadow-2xl">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm text-gray-400">
+          <thead class="bg-space-800 text-xs uppercase text-gray-300 font-medium tracking-wider">
+            <tr>
+              <th class="px-6 py-4">Fecha / Hora (UTC)</th>
+              <th class="px-6 py-4">Objeto Observado</th>
+              <th class="px-6 py-4">Estación de Origen</th>
+              <th class="px-6 py-4 text-right">Magnitud (App)</th>
+              <th class="px-6 py-4 text-right">Coordenadas (RA/DEC)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-white/5 font-mono">
+            {formattedData.map((row) => (
+              <tr class="hover:bg-blue-500/5 transition-colors group">
+                <td class="px-6 py-4 text-blue-300 group-hover:text-blue-200">
+                  {row.fecha_fmt}
+                </td>
+                <td class="px-6 py-4 font-bold text-white">
+                  {row.objeto}
+                </td>
+                <td class="px-6 py-4">
+                  {row.estacion}
+                </td>
+                <td class="px-6 py-4 text-right text-yellow-500">
+                  {row.magnitud}
+                </td>
+                <td class="px-6 py-4 text-right text-xs text-gray-500 group-hover:text-gray-400">
+                  {row.coords}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</Layout>
