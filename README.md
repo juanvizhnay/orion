@@ -1,6 +1,6 @@
 # Proyecto ORION Dashboard
 
-Este proyecto tiene como objetivo demostrar el dominio de consultas SQL de todo tipo (JOINs, subconsultas, agregaciones, vistas, filtros avanzados, entre otras), presentándolas mediante un framework moderno como **Astro**, con una interfaz visual limpia y funcional.
+Este proyecto es una práctica enfocada en el uso de consultas SQL de todo tipo (JOINs, subconsultas, agregaciones, vistas, filtros avanzados, entre otras), presentándolas mediante un framework moderno como **Astro**, con una interfaz visual limpia y funcional.
 
 ---
 
