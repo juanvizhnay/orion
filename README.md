@@ -47,7 +47,7 @@ El proyecto necesita saber cómo entrar a tu base de datos.
     *   **usuario**: Generalmente es `postgres`.
     *   **contraseña**: La contraseña que TÚ le pusiste a tu PostgreSQL al instalarlo.
     *   **5432**: Es el puerto por defecto. **OJO**: Si instalaste varias versiones de Postgres, podría ser `5433`. Revisa en pgAdmin en "Connection" para estar seguro.
-    *   **nombre_base_datos**: El nombre exacto de la base de datos donde corriste el script (ej. `orion` o `postgres`).
+    *   **nombre_base_datos**: El nombre exacto de la base de datos donde corriste el script (`Orion.txt`).
 
     *Ejemplo:*
     `DATABASE_URL=postgres://postgres:123456@localhost:5433/orion`
