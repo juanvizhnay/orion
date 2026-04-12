@@ -1,6 +1,32 @@
 # Proyecto ORION Dashboard
 
+Este proyecto tiene como objetivo demostrar el dominio de consultas SQL de todo tipo (JOINs, subconsultas, agregaciones, vistas, filtros avanzados, entre otras), presentándolas mediante un framework moderno como **Astro**, con una interfaz visual limpia y funcional.
+
+---
+
 Este proyecto es la interfaz web para el sistema de base de datos ORION (Observatorio de Riesgos Interplanetarios y Órbitas NEAs).
+
+## Capturas de Pantalla
+
+### Dashboard Principal
+![Dashboard](assets/dashboard.png)
+
+### Asteroides
+![Asteroides](assets/asteroides.png)
+
+### Misiones
+![Misiones](assets/misiones.png)
+
+### Estaciones
+![Estaciones](assets/estaciones.png)
+
+### Observaciones
+![Observaciones](assets/observaciones.png)
+
+### Consultas / Reportes
+![Consultas](assets/consultas.png)
+
+---
 
 ## Cómo correrlo en tu PC
 
@@ -49,6 +75,6 @@ Si todo sale bien, verás un mensaje que dice `Local: http://localhost:4321`. Ab
 
 ---
 
-##  Stack Tecnológico
+## Stack Tecnológico
 *   **Frontend**: Astro + React + Tailwind CSS (Diseño Espacial).
 *   **Backend/Data**: PostgreSQL.
