@@ -1,6 +1,6 @@
 # ORION Dashboard Project
 
-This project is a practice exercise focused on the use of all kinds of SQL queries (JOINs, subqueries, aggregations, views, advanced filters, and more), presented through a modern framework like **Astro**, with a clean and functional visual interface.
+This project is focused on the use of all kinds of SQL queries (JOINs, subqueries, aggregations, views, advanced filters, and more), presented through a modern framework like **Astro**, with a clean and functional visual interface.
 
 ---
 
