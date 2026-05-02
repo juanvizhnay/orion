@@ -1,80 +1,80 @@
-# Proyecto ORION Dashboard
+# ORION Dashboard Project
 
-Este proyecto es una práctica enfocada en el uso de consultas SQL de todo tipo (JOINs, subconsultas, agregaciones, vistas, filtros avanzados, entre otras), presentándolas mediante un framework moderno como **Astro**, con una interfaz visual limpia y funcional.
+This project is a practice exercise focused on the use of all kinds of SQL queries (JOINs, subqueries, aggregations, views, advanced filters, and more), presented through a modern framework like **Astro**, with a clean and functional visual interface.
 
 ---
 
-Este proyecto es la interfaz web para el sistema de base de datos ORION (Observatorio de Riesgos Interplanetarios y Órbitas NEAs).
+This project is the web interface for the ORION database system (Observatory of Interplanetary Risks and Near-Earth Object Orbits).
 
-## Capturas de Pantalla
+## Screenshots
 
-### Dashboard Principal
+### Main Dashboard
 ![Dashboard](assets/dashboard.png)
 
-### Asteroides
-![Asteroides](assets/asteroides.png)
+### Asteroids
+![Asteroids](assets/asteroides.png)
 
-### Misiones
-![Misiones](assets/misiones.png)
+### Missions
+![Missions](assets/misiones.png)
 
-### Estaciones
-![Estaciones](assets/estaciones.png)
+### Stations
+![Stations](assets/estaciones.png)
 
-### Observaciones
-![Observaciones](assets/observaciones.png)
+### Observations
+![Observations](assets/observaciones.png)
 
-### Consultas / Reportes
-![Consultas](assets/consultas.png)
+### Queries / Reports
+![Queries](assets/consultas.png)
 
 ---
 
-## Cómo correrlo en tu PC
+## How to Run It on Your PC
 
-### 1. Requisitos Previos
-*   Tener **Node.js** instalado (versión 18 o superior).
-*   Tener **PostgreSQL** instalado y el script de la base de datos (`Orion.txt`) ya ejecutado.
+### 1. Prerequisites
+*   Have **Node.js** installed (version 18 or higher).
+*   Have **PostgreSQL** installed and the database script (`Orion.txt`) already executed.
 
-### 2. Configurar la Conexión (.env)
-El proyecto necesita saber cómo entrar a tu base de datos.
+### 2. Configure the Connection (.env)
+The project needs to know how to access your database.
 
-1.  Busca el archivo llamado `.env` en la carpeta del proyecto.
-2.  Ábrelo con el bloc de notas o VS Code.
-3.  Verás una línea como esta:
+1.  Find the file named `.env` in the project folder.
+2.  Open it with Notepad or VS Code.
+3.  You'll see a line like this:
     ```properties
-    DATABASE_URL=postgres://usuario:contraseña@localhost:5432/nombre_base_datos
+    DATABASE_URL=postgres://user:password@localhost:5432/database_name
     ```
-4.  **Debes editarla con TUS datos**:
-    *   **usuario**: Generalmente es `postgres`.
-    *   **contraseña**: La contraseña que TÚ le pusiste a tu PostgreSQL al instalarlo.
-    *   **5432**: Es el puerto por defecto. **OJO**: Si instalaste varias versiones de Postgres, podría ser `5433`. Revisa en pgAdmin en "Connection" para estar seguro.
-    *   **nombre_base_datos**: El nombre exacto de la base de datos donde corriste el script (`Orion.txt`).
+4.  **You must edit it with YOUR data**:
+    *   **user**: Usually `postgres`.
+    *   **password**: The password YOU set for PostgreSQL when installing it.
+    *   **5432**: This is the default port. **NOTE**: If you installed multiple versions of Postgres, it might be `5433`. Check in pgAdmin under "Connection" to make sure.
+    *   **database_name**: The exact name of the database where you ran the script (`Orion.txt`).
 
-    *Ejemplo:*
+    *Example:*
     `DATABASE_URL=postgres://postgres:123456@localhost:5433/orion`
 
-### 3. Instalar y Correr
-Abre una terminal (PowerShell o CMD) dentro de la carpeta del proyecto y ejecuta:
+### 3. Install and Run
+Open a terminal (PowerShell or CMD) inside the project folder and run:
 
 ```bash
-# 1. Instalar las librerías (solo la primera vez)
+# 1. Install the libraries (only the first time)
 npm install
 
-# 2. Iniciar la página web
+# 2. Start the website
 npm run dev
 ```
 
-Si todo sale bien, verás un mensaje que dice `Local: http://localhost:4321`. Abre ese link en tu navegador.
+If everything goes well, you'll see a message saying `Local: http://localhost:4321`. Open that link in your browser.
 
 ---
 
-### Solución de Problemas Comunes
+### Common Troubleshooting
 
-*   **Error "database does not exist"**: Revisa que el nombre de la base de datos al final del link en el `.env` sea correcto.
-*   **Error "password authentication failed"**: Tu contraseña está mal escrita en el `.env`.
-*   **Error de conexión (ECONNREFUSED)**: Probablemente el puerto no es `5432`. Intenta con `5433`.
+*   **Error "database does not exist"**: Check that the database name at the end of the link in the `.env` is correct.
+*   **Error "password authentication failed"**: Your password is misspelled in the `.env`.
+*   **Connection error (ECONNREFUSED)**: The port is probably not `5432`. Try `5433`.
 
 ---
 
-## Stack Tecnológico
-*   **Frontend**: Astro + React + Tailwind CSS (Diseño Espacial).
+## Tech Stack
+*   **Frontend**: Astro + React + Tailwind CSS (Space Design).
 *   **Backend/Data**: PostgreSQL.
